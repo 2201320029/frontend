@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第15回レポート課題 - MongoDBデータ表示</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <style>
+        .note-card {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        h1 { color: #333; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>ノート一覧（MongoDB Atlasより取得）</h1>
+        
+        <div v-for="note in notes" :key="note.id" class="note-card">
+            <h2>{{ note.title }}</h2>
+            <h3>{{ note.subTitle }}</h3>
+            <p>{{ note.bodyText }}</p>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    notes: [] // データを格納する配列
+                }
+            },
+            mounted() {
+                const serverIp = "153.120.121.157";
+                const url = `http://${serverIp}:3000/mongo`;
+
+                axios.get(url)
+                    .then(response => {
+                        this.notes = response.data;
+                        console.log("データ取得成功:", response.data);
+                    })
+                    .catch(error => {
+                        console.error("データ取得エラー:", error);
+                        alert("バックエンドからデータを取得できませんでした。");
+                    });
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
